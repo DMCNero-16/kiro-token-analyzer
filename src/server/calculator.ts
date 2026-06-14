@@ -2,7 +2,7 @@ import type { RoundData, SessionSummary } from "../proxy/types.js";
 
 const CONTEXT_WINDOW = 1_000_000;
 const PRICES = { input: 5.0, output: 25.0, cacheRead: 0.5, cacheWrite: 6.25 };
-const CREDIT_PRICE = 0.02;
+const CREDIT_PRICE = 0.04;
 const USER_MSG_OVERHEAD = 100;
 
 export function calculateRound(
@@ -17,7 +17,10 @@ export function calculateRound(
 
   let outputTokens: number;
   if (roundNum === 1) {
-    outputTokens = Math.max(0, totalTokens - USER_MSG_OVERHEAD);
+    // First round: most tokens are system prompt + user message (input)
+    // Output is typically small (model's first reply)
+    // Estimate output as ~5% of total for first round
+    outputTokens = Math.round(totalTokens * 0.05);
   } else {
     const delta = totalTokens - prevTotal;
     outputTokens = Math.max(0, delta - USER_MSG_OVERHEAD);

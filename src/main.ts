@@ -10,7 +10,7 @@ store.newSession();
 
 const { broadcast } = createWebServer(store, WEB_PORT);
 
-startProxy(PROXY_PORT, (data) => {
+const proxy = startProxy(PROXY_PORT, (data) => {
   const round = store.addRound(data.contextPct, data.credits, data.model);
   broadcast({ type: "new_round", data: round });
   broadcast({ type: "session", data: store.getCurrent() });
@@ -27,5 +27,6 @@ console.log(`    HTTPS_PROXY=http://127.0.0.1:${PROXY_PORT} NODE_TLS_REJECT_UNAU
 
 process.on("SIGINT", () => {
   console.log("\n  Shutting down...");
+  proxy.kill();
   process.exit(0);
 });
